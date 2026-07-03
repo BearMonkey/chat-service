@@ -11,6 +11,25 @@ from datetime import datetime
 
 router = APIRouter(prefix = "/api")
 
+@router.get("/conversations")
+async def list_conversations():
+    """GET /api/conversations——列出所有会话"""
+    result = []
+    for cid, msgs in history_service.conversations.items():
+        # 取第一条用户消息作为标题
+        title = "新对话"
+        for m in msgs:
+            if m.role == "user":
+                title = m.content[:20] + ("..." if len(m.content) > 20 else "")
+                break
+        result.append({
+            "id": cid,
+            "title": title,
+            "message_count": len(msgs)
+        })
+    # 按插入时间倒序（新会话在前）
+    result.reverse()
+    return Result.success(data=result)
 
 @router.post("/chat")
 async def chat(req: ChatRequest): 
